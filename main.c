@@ -17,6 +17,9 @@ void drop_numbers (int board[100]);
 void fill_empty_spots (int board[100]);
 void initialize_board (int board[100]);
 
+int get_user_move ();
+int is_valid_move (int userMove);
+
 int
 main (void) {
 
@@ -35,6 +38,8 @@ main (void) {
 
     printf("==============\n");
     initialize_board(board);
+
+    get_user_move();
 
     return 0;
 }
@@ -257,3 +262,51 @@ void initialize_board (int board[100]) {
     print_board(board);
 }
 
+
+int get_user_move () {
+    int userMove = 0;
+
+    // printf("Enter your move: ");
+    // scanf("%d", &userMove);
+    //
+    // int is_valid = is_valid_move(userMove);
+    //
+    // if (is_valid) {
+    //     return userMove;
+    // }
+    // else {
+    //     while (is_valid != 1) {
+    //         get_user_move();
+    //     }
+    // }
+
+    while (1) {
+        printf("Enter your move: ");
+        scanf("%d", &userMove);
+
+        if (is_valid_move(userMove)) {
+            return userMove;
+        }
+        else {
+            printf("Invalid move!\n");
+        }
+    }
+}
+
+int is_valid_move (int userMove) {
+
+    int pos1 = userMove / 100;
+    int pos2 = userMove % 100;
+
+    printf("pos 1: %d, pos 2: %d\n", pos1, pos2);
+
+    int diff = abs(pos1 - pos2);
+
+    if (diff == 1 || diff == 10) {
+        return 1;
+    }
+    else {
+        // printf("Invalid Move!\n");
+        return 0;
+    }
+}
