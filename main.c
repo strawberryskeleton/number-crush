@@ -12,15 +12,19 @@ int K;
 
 void generate_new_board (int board[100]);
 void print_board (int board[100]);
-int elim_matches (int board[100]);
+
+int elim_matches (int board[100], int *sum_r_base_score, int *cleared_count);
 void drop_numbers (int board[100]);
 void fill_empty_spots (int board[100]);
-void initialize_board (int board[100]);
+int elim_all_matches (int board[100]);
 
 int get_user_move ();
 int is_valid_move (int userMove);
 int swap_operation (int board[100], int userMove);
 
+int base_score (int L);
+
+void initialize_board (int board[100]);
 void game_loop (int board[100]);
 
 int
@@ -78,9 +82,12 @@ void print_board (int board[100]) {
     }
 }
 
-int elim_matches (int board[100]) {
+
+int elim_matches (int board[100], int *sum_r_base_score, int *cleared_count) {
     int to_clear[100] = {0};
     int isElim = 0;
+    *sum_r_base_score = 0;
+    *cleared_count = 0;
 
 
     // for each cell
@@ -105,6 +112,8 @@ int elim_matches (int board[100]) {
 
 
             if (match_count_H >= 3) {
+                *sum_r_base_score += base_score(match_count_H);
+
                 // set match to zero
                 if (match_count_H >= 5) {
                     int row_start = (i / 10) * 10;
@@ -138,6 +147,8 @@ int elim_matches (int board[100]) {
 
 
             if (match_count_V >= 3) {
+                *sum_r_base_score += base_score(match_count_V);
+
                 // set match to zero
                 if (match_count_V >= 5) {
                     for (int r = 0; r < 10; r++) {
@@ -160,6 +171,7 @@ int elim_matches (int board[100]) {
     for (int i = 0; i < 100; i++) {
         if (to_clear[i] == 1) {
             board[i] = 0;
+            (*cleared_count)++;
             isElim = 1;
         }
     }
@@ -213,8 +225,8 @@ void drop_numbers (int board[100]) {
         }
     }
 
-    printf("Drop numbers down\n");
-    print_board(board);
+    // printf("Drop numbers down\n");
+    // print_board(board);
 
 }
 
@@ -235,40 +247,27 @@ void fill_empty_spots (int board[100]) {
     // print_board(board);
 }
 
-void elim_all_matches (int board[100]) {
+int elim_all_matches (int board[100]) {
+    int round_num = 1;
+    int step_score = 0;
+    int round_base = 0;
+    int cleared_count = 0;
 
-    while (elim_matches(board) == 1) {
+    while (elim_matches(board, &round_base, &cleared_count) == 1) {
+        int round_score = round_num * round_base;
+        step_score += round_score;
+        printf("[round %d] %d numbers are eliminated! (+%d points)\n", round_num, cleared_count, round_score);
+        round_num++;
         // elim_matches(board);
         drop_numbers(board);
         fill_empty_spots(board);
         // printf("elim_all matches call done\n");
     }
+
+    printf("Score obtained in this step: %d\n", step_score);
+    return step_score;
 }
 
-void initialize_board (int board[100]) {
-
-    generate_new_board(board);
-    // printf("inital board\n");
-    // print_board(board);
-
-    // printf("==========================\n");
-
-    // elim_matches(board);
-    // print_board(board);
-    //
-    // printf("==========================\n");
-    //
-    // drop_numbers(board);
-    // print_board(board);
-    //
-    // printf("==========================\n");
-    //
-    // fill_empty_spots(board);
-    // print_board(board);
-
-    elim_all_matches(board);
-    // print_board(board);
-}
 
 
 int get_user_move () {
@@ -339,6 +338,41 @@ int swap_operation (int board[100], int userMove) {
 }
 
 
+
+// int calc_score (int board[100]) {
+//
+// }
+
+int base_score (int L) {
+    return (L * (L - 1) / 2);
+}
+
+
+void initialize_board (int board[100]) {
+
+    generate_new_board(board);
+    // printf("inital board\n");
+    // print_board(board);
+
+    // printf("==========================\n");
+
+    // elim_matches(board);
+    // print_board(board);
+    //
+    // printf("==========================\n");
+    //
+    // drop_numbers(board);
+    // print_board(board);
+    //
+    // printf("==========================\n");
+    //
+    // fill_empty_spots(board);
+    // print_board(board);
+
+    elim_all_matches(board);
+    // print_board(board);
+}
+
 void game_loop (int board[100]) {
     int curr_step = 1;
     int total_score = 0;
@@ -351,7 +385,9 @@ void game_loop (int board[100]) {
 
         int curr_move = get_user_move();
         swap_operation(board, curr_move);
-        elim_all_matches(board);
 
+        int step_score = elim_all_matches(board);
+        // printf("Score obtained in this step: %d\n\n", step_score);
+        total_score += step_score;
     }
 }
