@@ -16,7 +16,7 @@ void print_board (int board[100]);
 int elim_matches (int board[100], int *sum_r_base_score, int *cleared_count);
 void drop_numbers (int board[100]);
 void fill_empty_spots (int board[100]);
-int elim_all_matches (int board[100]);
+int elim_all_matches (int board[100], int is_print_rounds);
 
 int get_user_move ();
 int is_valid_move (int userMove);
@@ -247,7 +247,7 @@ void fill_empty_spots (int board[100]) {
     // print_board(board);
 }
 
-int elim_all_matches (int board[100]) {
+int elim_all_matches (int board[100], int is_print_rounds) {
     int round_num = 1;
     int step_score = 0;
     int round_base = 0;
@@ -256,7 +256,11 @@ int elim_all_matches (int board[100]) {
     while (elim_matches(board, &round_base, &cleared_count) == 1) {
         int round_score = round_num * round_base;
         step_score += round_score;
-        printf("[round %d] %d numbers are eliminated! (+%d points)\n", round_num, cleared_count, round_score);
+
+        if (is_print_rounds) {
+            printf("[round %d] %d numbers are eliminated! (+%d points)\n", round_num, cleared_count, round_score);
+        }
+
         round_num++;
         // elim_matches(board);
         drop_numbers(board);
@@ -264,7 +268,10 @@ int elim_all_matches (int board[100]) {
         // printf("elim_all matches call done\n");
     }
 
-    printf("Score obtained in this step: %d\n", step_score);
+    if (is_print_rounds) {
+        printf("Score obtained in this step: %d\n", step_score);
+    }
+    
     return step_score;
 }
 
@@ -369,7 +376,7 @@ void initialize_board (int board[100]) {
     // fill_empty_spots(board);
     // print_board(board);
 
-    elim_all_matches(board);
+    elim_all_matches(board, 0);
     // print_board(board);
 }
 
@@ -386,7 +393,7 @@ void game_loop (int board[100]) {
         int curr_move = get_user_move();
         swap_operation(board, curr_move);
 
-        int step_score = elim_all_matches(board);
+        int step_score = elim_all_matches(board, 1);
         // printf("Score obtained in this step: %d\n\n", step_score);
         total_score += step_score;
     }
