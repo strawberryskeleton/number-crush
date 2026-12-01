@@ -16,7 +16,7 @@ void print_board (int board[100]);
 int elim_matches (int board[100], int *sum_r_base_score, int *cleared_count);
 void drop_numbers (int board[100]);
 void fill_empty_spots (int board[100]);
-int elim_all_matches (int board[100], int is_print_rounds);
+int elim_all_matches (int board[100], int is_print_rounds, int *total_num_elim);
 
 int get_user_move ();
 int is_valid_move (int userMove);
@@ -251,7 +251,7 @@ void fill_empty_spots (int board[100]) {
     // print_board(board);
 }
 
-int elim_all_matches (int board[100], int is_print_rounds) {
+int elim_all_matches (int board[100], int is_print_rounds, int *total_num_elim) {
     int round_num = 1;
     int step_score = 0;
     int round_base = 0;
@@ -263,6 +263,10 @@ int elim_all_matches (int board[100], int is_print_rounds) {
 
         if (is_print_rounds) {
             printf("[round %d] %d numbers are eliminated! (+%d points)\n", round_num, cleared_count, round_score);
+
+            if (total_num_elim != NULL) {
+                *total_num_elim += cleared_count;
+            }
         }
 
         round_num++;
@@ -380,13 +384,14 @@ void initialize_board (int board[100]) {
     // fill_empty_spots(board);
     // print_board(board);
 
-    elim_all_matches(board, 0);
+    elim_all_matches(board, 0, NULL);
     // print_board(board);
 }
 
 void game_loop (int board[100]) {
     int curr_step = 1;
     int total_score = 0;
+    int total_num_elim = 0;
 
     for (curr_step; curr_step <= 100; curr_step++) {
 
@@ -399,8 +404,15 @@ void game_loop (int board[100]) {
         int curr_move = get_user_move();
         swap_operation(board, curr_move);
 
-        int step_score = elim_all_matches(board, 1);
+        int step_score = elim_all_matches(board, 1, &total_num_elim);
         // printf("Score obtained in this step: %d\n\n", step_score);
         total_score += step_score;
     }
+
+
+    printf("\n============== GAME OVER ==============\n");
+    printf("Total score: %d\n", total_score);
+    printf("Total numbers eliminated: %d\n", total_num_elim);
+    printf("Final game board:\n");
+    print_board(board);
 }
