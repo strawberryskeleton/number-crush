@@ -21,6 +21,8 @@ int get_user_move ();
 int is_valid_move (int userMove);
 int swap_operation (int board[100], int userMove);
 
+void game_loop (int board[100]);
+
 int
 main (void) {
 
@@ -41,8 +43,10 @@ main (void) {
     initialize_board(board);
     printf("===============\n");
 
-    int curr_move = get_user_move();
-    swap_operation(board, curr_move);
+    game_loop(board);
+
+    // int curr_move = get_user_move();
+    // swap_operation(board, curr_move);
 
 
     return 0;
@@ -263,7 +267,7 @@ void initialize_board (int board[100]) {
     // print_board(board);
 
     elim_all_matches(board);
-    print_board(board);
+    // print_board(board);
 }
 
 
@@ -302,7 +306,7 @@ int is_valid_move (int userMove) {
     int pos1 = userMove / 100;
     int pos2 = userMove % 100;
 
-    printf("pos 1: %d, pos 2: %d\n", pos1, pos2);
+    // printf("pos 1: %d, pos 2: %d\n", pos1, pos2);
 
     int diff = abs(pos1 - pos2);
 
@@ -325,10 +329,29 @@ int swap_operation (int board[100], int userMove) {
     // int pos2_r = pos2 / 10;
     // int pos2_c = pos2 % 10;
 
+    printf("Numbers at %2d and %2d are swapped.\n", pos1, pos2);
 
     int temp = board[pos1];
     board[pos1] = board[pos2];
     board[pos2] = temp;
 
-    print_board(board);
+    // print_board(board);
+}
+
+
+void game_loop (int board[100]) {
+    int curr_step = 1;
+    int total_score = 0;
+
+    for (curr_step; curr_step <= 100; curr_step++) {
+
+        printf("############## STEP %d ###############\n", curr_step);
+        printf("Total score: %d\n\n", total_score);
+        print_board(board);
+
+        int curr_move = get_user_move();
+        swap_operation(board, curr_move);
+        elim_all_matches(board);
+
+    }
 }
