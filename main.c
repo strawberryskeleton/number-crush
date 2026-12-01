@@ -19,6 +19,7 @@ void initialize_board (int board[100]);
 
 int get_user_move ();
 int is_valid_move (int userMove);
+int swap_operation (int board[100], int userMove);
 
 int
 main (void) {
@@ -36,10 +37,13 @@ main (void) {
     // int random_int = tinymt32_generate_uint32(&state) % K + 1;
     // printf("%d", random_int);
 
-    printf("==============\n");
+    printf("===============\n");
     initialize_board(board);
+    printf("===============\n");
 
-    get_user_move();
+    int curr_move = get_user_move();
+    swap_operation(board, curr_move);
+
 
     return 0;
 }
@@ -309,4 +313,22 @@ int is_valid_move (int userMove) {
         // printf("Invalid Move!\n");
         return 0;
     }
+}
+
+int swap_operation (int board[100], int userMove) {
+    int pos1 = userMove / 100;
+    int pos2 = userMove % 100;
+
+    // int pos1_r = pos1 / 10;
+    // int pos1_c = pos1 % 10;
+    //
+    // int pos2_r = pos2 / 10;
+    // int pos2_c = pos2 % 10;
+
+
+    int temp = board[pos1];
+    board[pos1] = board[pos2];
+    board[pos2] = temp;
+
+    print_board(board);
 }
