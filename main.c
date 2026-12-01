@@ -34,18 +34,22 @@ main (void) {
     // int num_swaps = 0;
     // int total_score = 0;
 
+    printf("Please enter K:\n");
     scanf("%d", &K);
 
+    printf("Please enter a seed number:\n");
     scanf("%u", &pseudo_seed);
     tinymt32_init(&state, pseudo_seed);
 
+    printf("Welcome to Number Crush! (K = 4, 100 swaps in total)\n");
+    printf("Enter each swap as a four-digit number, e.g. 2122 swaps the numbers at cells 21 and 22.\n");
 
     // int random_int = tinymt32_generate_uint32(&state) % K + 1;
     // printf("%d", random_int);
 
-    printf("===============\n");
+    // printf("===============\n");
     initialize_board(board);
-    printf("===============\n");
+    // printf("===============\n");
 
     game_loop(board);
 
@@ -72,10 +76,10 @@ void print_board (int board[100]) {
     printf("   --------------------\n");
 
     for (int i = 0; i < 100; i += 10) {
-        printf("%d | ", i / 10);
+        printf("%d |", i / 10);
 
         for (int j = 0; j < 10; j++) {
-            printf("%d ", board[i+j]);
+            printf(" %d", board[i+j]);
         }
 
         printf("\n");
@@ -271,7 +275,7 @@ int elim_all_matches (int board[100], int is_print_rounds) {
     if (is_print_rounds) {
         printf("Score obtained in this step: %d\n", step_score);
     }
-    
+
     return step_score;
 }
 
@@ -295,7 +299,7 @@ int get_user_move () {
     // }
 
     while (1) {
-        printf("Enter your move: ");
+        printf("Please enter swapping locations:\n");
         scanf("%d", &userMove);
 
         if (is_valid_move(userMove)) {
@@ -335,7 +339,7 @@ int swap_operation (int board[100], int userMove) {
     // int pos2_r = pos2 / 10;
     // int pos2_c = pos2 % 10;
 
-    printf("Numbers at %2d and %2d are swapped.\n", pos1, pos2);
+    printf("Numbers at %02d and %02d are swapped.\n", pos1, pos2);
 
     int temp = board[pos1];
     board[pos1] = board[pos2];
@@ -386,9 +390,11 @@ void game_loop (int board[100]) {
 
     for (curr_step; curr_step <= 100; curr_step++) {
 
+        printf("\n");
         printf("############## STEP %d ###############\n", curr_step);
-        printf("Total score: %d\n\n", total_score);
+        printf("Total score: %d\n", total_score);
         print_board(board);
+        printf("\n");
 
         int curr_move = get_user_move();
         swap_operation(board, curr_move);
