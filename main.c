@@ -101,7 +101,66 @@ int elim_matches(int board[100], int round_num, int is_print_rounds, int *step_s
 
         if (curr_num == 0) continue;
 
-        // for cells left to right till last[i/10 + 9]
+        // VERTICAL RUN - for cells top to bottom till last[90], each next is i+10
+        if (i < 10 || board[i-10] != curr_num) {
+            int match_count_V = 1;
+            int col = i % 10;
+
+            for (int j = i+10; j <= 99; j += 10) {
+                if (board[j] == curr_num) {
+                    match_count_V++;
+                }
+                else {
+                    break;
+                }
+            }
+
+
+            if (match_count_V >= 3) {
+                int run_points = round_num * base_score(match_count_V);
+                *step_score += run_points;
+                int newly_cleared = 0;
+                // *sum_r_base_score += base_score(match_count_V);
+
+                // set match to zero
+                if (match_count_V >= 5) {
+                    for (int r = 0; r < 10; r++) {
+                        int index = r*10 + (i%10);
+                        if (!to_clear[index]) {
+                            to_clear[index] = 1;
+                            newly_cleared++;
+                        }
+                    }
+
+                    if (is_print_rounds) {
+                        printf("[round %d] 5-in-a-column at col %d: the ENTIRE column is eliminated! (+%d points)\n",
+                               round_num, col, run_points);
+                        if (total_num_elim != NULL) {
+                            *total_num_elim += newly_cleared;
+                        }
+                    }
+                }
+                else {
+                    for (int j = i; j < i + match_count_V*10; j += 10) {
+                        if (!to_clear[j]) {
+                            to_clear[j] = 1;
+                            newly_cleared++;
+                        }
+                    }
+
+                    if (is_print_rounds) {
+                        printf("[round %d] %d numbers are eliminated! (+%d points)\n",
+                               round_num, match_count_V, run_points);
+                        if (total_num_elim != NULL) {
+                            *total_num_elim += newly_cleared;
+                        }
+                    }
+                }
+                // calc_score(match_count_V, total_score);
+            }
+        }
+
+        // HORIZONTAL RUN - for cells left to right till last[i/10 + 9]
         if (i % 10 == 0 || board[i-1] != curr_num) {
             int match_count_H = 1;
             int row = i / 10;
@@ -121,31 +180,38 @@ int elim_matches(int board[100], int round_num, int is_print_rounds, int *step_s
             if (match_count_H >= 3) {
                 int run_points = round_num * base_score(match_count_H);
                 *step_score += run_points;
+                int newly_cleared = 0;
                 // *sum_r_base_score += base_score(match_count_H);
 
                 // set match to zero
                 if (match_count_H >= 5) {
                     // int row_start = (i / 10) * 10;
                     for (int j = row_start; j <= row_start+9; j++) {
-                        to_clear[j] = 1;
+                        if (!to_clear[j]) {
+                            to_clear[j] = 1;
+                            newly_cleared++;
+                        }
                     }
 
                     if (is_print_rounds) {
                         printf("[round %d] 5-in-a-row at row %d: the ENTIRE row is eliminated! (+%d points)\n",
                                round_num, row, run_points);
                         if (total_num_elim != NULL) {
-                            *total_num_elim += 10;
+                            *total_num_elim += newly_cleared;
                         }
                     }
                 }
                 else {
                     for (int j = i; j < i + match_count_H; j++) {
-                        to_clear[j] = 1;
+                        if (!to_clear[j]) {
+                            to_clear[j] = 1;
+                            newly_cleared++;
+                        }
                     }
                     if (is_print_rounds) {
                         printf("[round %d] %d numbers are eliminated! (+%d points)\n", round_num, match_count_H, run_points);
                         if (total_num_elim != NULL) {
-                            *total_num_elim += match_count_H;
+                            *total_num_elim += newly_cleared;
                         }
                     }
                 }
@@ -154,57 +220,6 @@ int elim_matches(int board[100], int round_num, int is_print_rounds, int *step_s
 
         }
 
-
-        // for cells top to bottom till last[90], each next is i+10
-        if (i < 10 || board[i-10] != curr_num) {
-            int match_count_V = 1;
-            int col = i % 10;
-
-            for (int j = i+10; j <= 99; j += 10) {
-                if (board[j] == curr_num) {
-                    match_count_V++;
-                }
-                else {
-                    break;
-                }
-            }
-
-
-            if (match_count_V >= 3) {
-                int run_points = round_num * base_score(match_count_V);
-                *step_score += run_points;
-                // *sum_r_base_score += base_score(match_count_V);
-
-                // set match to zero
-                if (match_count_V >= 5) {
-                    for (int r = 0; r < 10; r++) {
-                        to_clear[r*10 + (i%10)] = 1;
-                    }
-
-                    if (is_print_rounds) {
-                        printf("[round %d] 5-in-a-column at col %d: the ENTIRE column is eliminated! (+%d points)\n",
-                               round_num, col, run_points);
-                        if (total_num_elim != NULL) {
-                            *total_num_elim += 10;
-                        }
-                    }
-                }
-                else {
-                    for (int j = i; j < i + match_count_V*10; j += 10) {
-                        to_clear[j] = 1;
-                    }
-
-                    if (is_print_rounds) {
-                        printf("[round %d] %d numbers are eliminated! (+%d points)\n",
-                               round_num, match_count_V, run_points);
-                        if (total_num_elim != NULL) {
-                            *total_num_elim += match_count_V;
-                        }
-                    }
-                }
-                // calc_score(match_count_V, total_score);
-            }
-        }
 
     }
 
