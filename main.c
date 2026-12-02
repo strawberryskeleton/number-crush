@@ -5,6 +5,12 @@
 
 #include "tinymt32.h"
 
+#define USE_AI_BOT 1
+
+#if USE_AI_BOT
+#include "ai_player.h"
+#endif
+
 tinymt32_t state;
 uint32_t pseudo_seed = 0;
 int K;
@@ -29,7 +35,7 @@ void game_loop (int board[100]);
 
 int
 main (void) {
-    freopen("my_output_1.txt", "w", stdout);
+    // freopen("output2.txt", "w", stdout);
 
     int board[100] = {0};
     // int num_swaps = 0;
@@ -450,6 +456,36 @@ void initialize_board (int board[100]) {
     // print_board(board);
 }
 
+// void game_loop (int board[100]) {
+//     int curr_step = 1;
+//     int total_score = 0;
+//     int total_num_elim = 0;
+//
+//     for (curr_step; curr_step <= 100; curr_step++) {
+//
+//         printf("\n");
+//         printf("############## STEP %d ###############\n", curr_step);
+//         printf("Total score: %d\n", total_score);
+//         print_board(board);
+//         printf("\n");
+//
+//         int curr_move = get_user_move();
+//         swap_operation(board, curr_move);
+//
+//         int step_score = elim_all_matches(board, 1, &total_num_elim);
+//         // printf("Score obtained in this step: %d\n\n", step_score);
+//         total_score += step_score;
+//     }
+//
+//
+//     printf("\n============== GAME OVER ==============\n");
+//     printf("Total score: %d\n", total_score);
+//     printf("Total numbers eliminated: %d\n", total_num_elim);
+//     printf("Final game board:\n");
+//     print_board(board);
+// }
+
+
 void game_loop (int board[100]) {
     int curr_step = 1;
     int total_score = 0;
@@ -463,8 +499,24 @@ void game_loop (int board[100]) {
         print_board(board);
         printf("\n");
 
-        int curr_move = get_user_move();
-        swap_operation(board, curr_move);
+        int curr_move = -1;
+
+#if USE_AI_BOT
+        printf("Please enter swapping locations:\n");
+
+        curr_move = ai_player_1155(K, board);
+        // if (!is_valid_move(curr_move)) {
+        //     printf("invalid move\n");
+        //     curr_move = 0001;
+        // }
+#else
+        curr_move = get_user_move();
+        if (curr_move < 0) {
+            break;
+        }
+#endif
+
+         swap_operation(board, curr_move);
 
         int step_score = elim_all_matches(board, 1, &total_num_elim);
         // printf("Score obtained in this step: %d\n\n", step_score);
