@@ -505,10 +505,10 @@ void game_loop (int *board) {
         printf("Please enter swapping locations:\n");
 
         curr_move = ai_player_1155280071(K, board);
-        // if (!is_valid_move(curr_move)) {
-        //     printf("invalid move\n");
-        //     curr_move = 0001;
-        // }
+        if (!is_valid_move(curr_move)) {
+            printf("invalid move\n");
+            curr_move = 9495;
+        }
 #else
         curr_move = get_user_move();
         if (curr_move < 0) {
