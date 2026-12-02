@@ -8,7 +8,7 @@
 #define USE_AI_BOT 1
 
 #if USE_AI_BOT
-#include "ai_player.h"
+#include "aiplayer_1155280071.h"
 #endif
 
 tinymt32_t state;
@@ -504,7 +504,7 @@ void game_loop (int *board) {
 #if USE_AI_BOT
         printf("Please enter swapping locations:\n");
 
-        curr_move = ai_player_1155(K, board);
+        curr_move = ai_player_1155280071(K, board);
         // if (!is_valid_move(curr_move)) {
         //     printf("invalid move\n");
         //     curr_move = 0001;
