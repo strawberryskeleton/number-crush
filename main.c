@@ -16,22 +16,22 @@ uint32_t pseudo_seed = 0;
 int K;
 
 
-void generate_new_board (int board[100]);
-void print_board (int board[100]);
+void generate_new_board (int *board);
+void print_board (int *board);
 
-int elim_matches(int board[100], int round_num, int is_print_rounds, int *step_score, int *total_num_elim);
-void drop_numbers (int board[100]);
-void fill_empty_spots (int board[100]);
-int elim_all_matches (int board[100], int is_print_rounds, int *total_num_elim);
+int elim_matches(int *board, int round_num, int is_print_rounds, int *step_score, int *total_num_elim);
+void drop_numbers (int *board);
+void fill_empty_spots (int *board);
+int elim_all_matches (int *board, int is_print_rounds, int *total_num_elim);
 
 int get_user_move (void);
 int is_valid_move (int userMove);
-void swap_operation (int board[100], int userMove);
+void swap_operation (int *board, int userMove);
 
 int base_score (int L);
 
-void initialize_board (int board[100]);
-void game_loop (int board[100]);
+void initialize_board (int *board);
+void game_loop (int *board);
 
 int
 main (void) {
@@ -68,7 +68,7 @@ main (void) {
 }
 
 
-void generate_new_board (int board[100]) {
+void generate_new_board (int *board) {
 
     for (int i = 0; i < 100; i++) {
         if (board[i] == 0) {
@@ -78,7 +78,7 @@ void generate_new_board (int board[100]) {
 
 }
 
-void print_board (int board[100]) {
+void print_board (int *board) {
     printf("    0 1 2 3 4 5 6 7 8 9\n");
     printf("   --------------------\n");
 
@@ -94,7 +94,7 @@ void print_board (int board[100]) {
 }
 
 
-int elim_matches(int board[100], int round_num, int is_print_rounds, int *step_score, int *total_num_elim) {
+int elim_matches(int *board, int round_num, int is_print_rounds, int *step_score, int *total_num_elim) {
     int to_clear[100] = {0};
     int isElim = 0;
     // *sum_r_base_score = 0;
@@ -247,7 +247,7 @@ int elim_matches(int board[100], int round_num, int is_print_rounds, int *step_s
     }
 }
 
-void drop_numbers (int board[100]) {
+void drop_numbers (int *board) {
 
     // for each cell, starting from last to first
     // for (int i = 99; i >= 0; i--) {
@@ -293,7 +293,7 @@ void drop_numbers (int board[100]) {
 
 }
 
-void fill_empty_spots (int board[100]) {
+void fill_empty_spots (int *board) {
     // for each row, top to bottom
     for (int i = 0; i < 100; i += 10) {
 
@@ -310,7 +310,7 @@ void fill_empty_spots (int board[100]) {
     // print_board(board);
 }
 
-int elim_all_matches (int board[100], int is_print_rounds, int *total_num_elim) {
+int elim_all_matches (int *board, int is_print_rounds, int *total_num_elim) {
     int round_num = 1;
     int step_score = 0;
     int round_base = 0;
@@ -402,7 +402,7 @@ int is_valid_move (int userMove) {
     }
 }
 
-void swap_operation (int board[100], int userMove) {
+void swap_operation (int *board, int userMove) {
     int pos1 = userMove / 100;
     int pos2 = userMove % 100;
 
@@ -431,7 +431,7 @@ int base_score (int L) {
 }
 
 
-void initialize_board (int board[100]) {
+void initialize_board (int *board) {
 
     generate_new_board(board);
     // printf("inital board\n");
@@ -486,7 +486,7 @@ void initialize_board (int board[100]) {
 // }
 
 
-void game_loop (int board[100]) {
+void game_loop (int *board) {
     int curr_step = 1;
     int total_score = 0;
     int total_num_elim = 0;
