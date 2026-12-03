@@ -5,7 +5,7 @@
 
 #include "tinymt32.h"
 
-#define USE_AI_BOT 1
+#define USE_AI_BOT 0
 
 #if USE_AI_BOT
 #include "aiplayer_1155280071.h"
@@ -97,102 +97,36 @@ void print_board (int *board) {
 int elim_matches(int *board, int round_num, int is_print_rounds, int *step_score, int *total_num_elim) {
     int to_clear[100] = {0};
     int isElim = 0;
-    // *sum_r_base_score = 0;
-    // *cleared_count = 0;
 
+    // pass 0: all horizontal runs, pass 1: all vertical runs
+    for (int pass = 0; pass < 2; pass++) {
 
-    // for each cell
-    for (int i = 0; i < 100; i++) {
-        int curr_num = board[i];
+        for (int i = 0; i < 100; i++) {
+            int curr_num = board[i];
 
-        if (curr_num == 0) continue;
+            if (curr_num == 0) continue;
 
-        // VERTICAL RUN - for cells top to bottom till last[90], each next is i+10
-        if (i < 10 || board[i-10] != curr_num) {
-            int match_count_V = 1;
-            int col = i % 10;
+            // HORIZONTAL
+            if (pass == 0 && (i % 10 == 0 || board[i-1] != curr_num)) {
+                int match_count_H = 1;
+                int row = i / 10;
+                int row_start = row * 10;
+                int row_end = row_start + 9;
 
-            for (int j = i+10; j <= 99; j += 10) {
-                if (board[j] == curr_num) {
-                    match_count_V++;
-                }
-                else {
-                    break;
-                }
-            }
-
-
-            if (match_count_V >= 3) {
-                int run_points = round_num * base_score(match_count_V);
-                *step_score += run_points;
-                int newly_cleared = 0;
-                // *sum_r_base_score += base_score(match_count_V);
-
-                // set match to zero
-                if (match_count_V >= 5) {
-                    for (int r = 0; r < 10; r++) {
-                        int index = r*10 + (i%10);
-                        if (!to_clear[index]) {
-                            to_clear[index] = 1;
-                            newly_cleared++;
-                        }
-                    }
-
-                    if (is_print_rounds) {
-                        printf("[round %d] 5-in-a-column at col %d: the ENTIRE column is eliminated! (+%d points)\n",
-                               round_num, col, run_points);
-                        if (total_num_elim != NULL) {
-                            *total_num_elim += newly_cleared;
-                        }
-                    }
-                }
-                else {
-                    for (int j = i; j < i + match_count_V*10; j += 10) {
-                        if (!to_clear[j]) {
-                            to_clear[j] = 1;
-                            newly_cleared++;
-                        }
-                    }
-
-                    if (is_print_rounds) {
-                        printf("[round %d] %d numbers are eliminated! (+%d points)\n",
-                               round_num, match_count_V, run_points);
-                        if (total_num_elim != NULL) {
-                            *total_num_elim += newly_cleared;
-                        }
-                    }
-                }
-                // calc_score(match_count_V, total_score);
-            }
-        }
-
-        // HORIZONTAL RUN - for cells left to right till last[i/10 + 9]
-        if (i % 10 == 0 || board[i-1] != curr_num) {
-            int match_count_H = 1;
-            int row = i / 10;
-            int row_start = row * 10;
-            int row_end = row_start + 9;
-
-            for (int j = i+1; j <= row_end; j++) {
-                if (board[j] == curr_num) {
+                for (int j = i+1; j <= row_end; j++) {
+                    if (board[j] != curr_num) break;
                     match_count_H++;
                 }
-                else {
-                    break;
-                }
-            }
 
+                if (match_count_H >= 3) {
+                    int run_points = round_num * base_score(match_count_H);
+                    int newly_cleared = 0;
+                    *step_score += run_points;
 
-            if (match_count_H >= 3) {
-                int run_points = round_num * base_score(match_count_H);
-                *step_score += run_points;
-                int newly_cleared = 0;
-                // *sum_r_base_score += base_score(match_count_H);
+                    int first = (match_count_H >= 5) ? row_start : i;
+                    int last = (match_count_H >= 5) ? row_end : i + match_count_H - 1;
 
-                // set match to zero
-                if (match_count_H >= 5) {
-                    // int row_start = (i / 10) * 10;
-                    for (int j = row_start; j <= row_start+9; j++) {
+                    for (int j = first; j <= last; j++) {
                         if (!to_clear[j]) {
                             to_clear[j] = 1;
                             newly_cleared++;
@@ -200,51 +134,73 @@ int elim_matches(int *board, int round_num, int is_print_rounds, int *step_score
                     }
 
                     if (is_print_rounds) {
-                        printf("[round %d] 5-in-a-row at row %d: the ENTIRE row is eliminated! (+%d points)\n",
-                               round_num, row, run_points);
+                        if (match_count_H >= 5) {
+                            printf("[round %d] 5-in-a-row at row %d: the ENTIRE row is eliminated! (+%d points)\n",
+                                   round_num, row, run_points);
+                        }
+                        else {
+                            printf("[round %d] %d numbers are eliminated! (+%d points)\n",
+                                   round_num, match_count_H, run_points);
+                        }
                         if (total_num_elim != NULL) {
                             *total_num_elim += newly_cleared;
                         }
                     }
                 }
-                else {
-                    for (int j = i; j < i + match_count_H; j++) {
+            }
+
+            // VERTICAL
+            if (pass == 1 && (i < 10 || board[i-10] != curr_num)) {
+                int match_count_V = 1;
+                int col = i % 10;
+
+                for (int j = i+10; j <= 99; j += 10) {
+                    if (board[j] != curr_num) break;
+                    match_count_V++;
+                }
+
+                if (match_count_V >= 3) {
+                    int run_points = round_num * base_score(match_count_V);
+                    int newly_cleared = 0;
+                    *step_score += run_points;
+
+                    int first = (match_count_V >= 5) ? col : i;
+                    int last = (match_count_V >= 5) ? 90 + col : i + (match_count_V - 1) * 10;
+
+                    for (int j = first; j <= last; j += 10) {
                         if (!to_clear[j]) {
                             to_clear[j] = 1;
                             newly_cleared++;
                         }
                     }
+
                     if (is_print_rounds) {
-                        printf("[round %d] %d numbers are eliminated! (+%d points)\n", round_num, match_count_H, run_points);
+                        if (match_count_V >= 5) {
+                            printf("[round %d] 5-in-a-column at col %d: the ENTIRE column is eliminated! (+%d points)\n",
+                                   round_num, col, run_points);
+                        }
+                        else {
+                            printf("[round %d] %d numbers are eliminated! (+%d points)\n",
+                                   round_num, match_count_V, run_points);
+                        }
                         if (total_num_elim != NULL) {
                             *total_num_elim += newly_cleared;
                         }
                     }
                 }
-                // calc_score(match_count_H, total_score);
             }
-
         }
-
-
     }
 
-
-    // clear board values from to_clear
+    // clear
     for (int i = 0; i < 100; i++) {
-        if (to_clear[i] == 1) {
+        if (to_clear[i]) {
             board[i] = 0;
-            // (*cleared_count)++;
             isElim = 1;
         }
     }
 
-    if (!isElim) {
-        return 0;
-    }
-    else {
-        return 1;
-    }
+    return isElim;
 }
 
 void drop_numbers (int *board) {
@@ -369,35 +325,60 @@ int get_user_move () {
 
     while (1) {
         printf("Please enter swapping locations:\n");
-        scanf("%d", &userMove);
+        int result = scanf("%d", &userMove);
 
-        if (is_valid_move(userMove)) {
+        if (result == EOF) {
+            return -1;
+        }
+        if (result == 1 && is_valid_move(userMove)) {
             return userMove;
         }
-        else {
-            printf("invalid move\n");
+        if (result != 1) {
+            scanf("%*s");
         }
+
+        printf("invalid move\n");
+
     }
 }
 
+// int is_valid_move (int userMove) {
+//
+//     int pos1 = userMove / 100;
+//     int pos2 = userMove % 100;
+//
+//     // printf("pos 1: %d, pos 2: %d\n", pos1, pos2);
+//
+//     if (pos1 < 0 || pos2 < 0 || pos1 >= 100 || pos2 >= 100 || pos1 == pos2) {
+//         return 0;
+//     }
+//
+//     int diff = abs(pos1 - pos2);
+//
+//     if (diff == 1 || diff == 10) {
+//         return 1;
+//     }
+//     else {
+//         // printf("Invalid Move!\n");
+//         return 0;
+//     }
+// }
+
 int is_valid_move (int userMove) {
+    if (userMove < 0 || userMove > 9999) {
+        return 0;
+    }
 
     int pos1 = userMove / 100;
     int pos2 = userMove % 100;
 
-    // printf("pos 1: %d, pos 2: %d\n", pos1, pos2);
+    int row_diff = abs(pos1 / 10 - pos2 / 10);
+    int col_diff = abs(pos1 % 10 - pos2 % 10);
 
-    if (pos1 < 0 || pos2 < 0 || pos1 >= 100 || pos2 >= 100 || pos1 == pos2) {
-        return 0;
-    }
-
-    int diff = abs(pos1 - pos2);
-
-    if (diff == 1 || diff == 10) {
+    if (row_diff + col_diff == 1) {
         return 1;
     }
     else {
-        // printf("Invalid Move!\n");
         return 0;
     }
 }
@@ -529,4 +510,5 @@ void game_loop (int *board) {
     printf("Total numbers eliminated: %d\n", total_num_elim);
     printf("Final game board:\n");
     print_board(board);
+    printf("\n");
 }

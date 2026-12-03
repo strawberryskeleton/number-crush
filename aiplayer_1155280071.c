@@ -142,7 +142,7 @@ int has_match_1155280071 (const int * board) {
 }
 
 
-int fallback_move_1155280071(const int *board) {
+int fallback_move_1155280071 (const int *board) {
     int base_pairs = count_adjacent_pairs_1155280071(board);
     int board_hash = 0;
     for (int i = 0; i < 100; i++) {
@@ -216,7 +216,7 @@ int base_score_1155280071 (int L) {
 }
 
 
-int eval_swap_score_1155280071(const int board[100], int pos1, int pos2) {
+int eval_swap_score_1155280071 (const int * board, int pos1, int pos2) {
     int b[100];
     for (int i = 0; i < 100; i++) {
         b[i] = board[i];
